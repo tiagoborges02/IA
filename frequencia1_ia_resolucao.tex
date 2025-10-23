@@ -1,14 +1,22 @@
 \documentclass[11pt,a4paper]{article}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
+% Engine-robust preamble (works with pdfLaTeX and XeLaTeX)
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+\fi
 \usepackage[portuguese]{babel}
-\usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{geometry}
 \usepackage{hyperref}
 \usepackage{enumitem}
 \geometry{margin=2.5cm}
 \setlist[itemize]{topsep=2pt,itemsep=2pt,parsep=0pt}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
 
 \title{Inteligência Artificial --- Frequência 1\\\large Respostas com Resumos (Fonte: Russell \& Norvig)}
 \author{tiagoborges02}
@@ -32,11 +40,11 @@ Exemplo: Mundo do Wumpus. Parcialmente observável porque o agente só tem perce
 \textbf{Resposta.}
 Não usar BFS quando:
 \begin{itemize}
-  \item Os custos das arestas são não uniformes e se pretende a solução de \emph{menor custo} (BFS minimiza passos, não custo) --- preferir Custo Uniforme (UCS) ou A* com heurística admissível.
-  \item O fator de ramificação é grande e a solução está profunda: BFS consome espaço $O(b^d)$ (pode esgotar memória) --- preferir IDDFS ou A* com boa heurística.
-  \item Existem ciclos e não há detecção de estados repetidos (\textit{visited}) --- BFS pode repetir trabalho.
+  \item Os custos das arestas são não uniformes e se pretende a solução de \emph{menor custo} (BFS minimiza passos, não custo) -- preferir Custo Uniforme (UCS) ou A* com heurística admissível.
+  \item O fator de ramificação é grande e a solução está profunda: BFS consome espaço $O(b^d)$ (pode esgotar memória) -- preferir IDDFS ou A* com boa heurística.
+  \item Existem ciclos e não há detecção de estados repetidos (\textit{visited}) -- BFS pode repetir trabalho.
 \end{itemize}
-Exemplo: rotas com diferentes tempos/portagens/distâncias — usar UCS ou A*, não BFS.
+Exemplo: rotas com diferentes tempos/portagens/distâncias -- usar UCS ou A*, não BFS.
 
 \textbf{Resumo (de onde vem).}
 \begin{itemize}
@@ -68,7 +76,7 @@ $n$ é o número de células com poço numa configuração específica numa grel
 \textbf{Resumo (de onde vem).}
 \begin{itemize}
   \item Regra do produto sob independência; modelo Bernoulli i.i.d. por célula no Wumpus.
-  \item Distinguir: configuração concreta (produto simples) vs. “exatamente $n$ poços” (binomial com combinatória).
+  \item Distinguir: configuração concreta (produto simples) vs. ``exatamente $n$ poços'' (binomial com combinatória).
 \end{itemize}
 \textit{Fonte: AIMA 4.\,ed., Cap. 7 (Wumpus) e Caps. 12--13 (probabilidade e independência).}
 
@@ -94,8 +102,7 @@ P(\neg A\mid C)=\frac{0.096}{0.316}\approx 0.304
 
 \textbf{Resumo (de onde vem).}
 \begin{itemize}
-  \item Fatorização da rede: $P(M,A,C)=P(M)\,P(A\mid M)\,P(C\mid M,A)$.
-  \item Inferência por Bayes + marginalização (lei da soma) sobre $M$ e $A$.
+  \item Fatorização da rede: $P(M,A,C)=P(M)\,P(A\mid M)\,P(C\mid M,A)$.\n  \item Inferência por Bayes + marginalização (lei da soma) sobre $M$ e $A$.
 \end{itemize}
 \textit{Fonte: AIMA 4.\,ed., Cap. 14 (Redes Bayesianas e inferência).}
 
@@ -105,8 +112,7 @@ Modelo de transição: $P(X_t\mid X_{t-1})$ (dinâmica do estado oculto). Modelo
 
 \textbf{Resumo (de onde vem).}
 \begin{itemize}
-  \item Fatorização temporal: $P(X_0)\prod_t P(X_t\mid X_{t-1})\prod_t P(E_t\mid X_t)$.
-  \item Assunções típicas: Markov de 1.\,ordem; estacionariedade (frequente).
+  \item Fatorização temporal: $P(X_0)\prod_t P(X_t\mid X_{t-1})\prod_t P(E_t\mid X_t)$.\n  \item Assunções típicas: Markov de 1.\,ordem; estacionariedade (frequente).
 \end{itemize}
 \textit{Fonte: AIMA 4.\,ed., Cap. 15 (Modelos probabilísticos temporais: HMMs/DBNs).}
 
@@ -142,7 +148,7 @@ Quando não é viável expandir até estados terminais, usar \textbf{cutoff} (pr
 \end{itemize}
 \textit{Fonte: AIMA 4.\,ed., Cap. 5.}
 
-\subsection*{4) "Um agente é racional se e só se escolhe a ação com a maior utilidade"}
+\subsection*{4) ``Um agente é racional se e só se escolhe a ação com a maior utilidade''}
 \textbf{Resposta.}
 A afirmação é \textbf{incompleta}: racionalidade em AIMA é maximizar a \emph{utilidade/medida de desempenho \textbf{esperada}} dada a informação do agente (crenças/perceções). Sob incerteza e preferências coerentes, aplica-se o \textbf{MEU} (utilidade esperada máxima). Nem sempre é necessária uma função explícita de utilidade em problemas determinísticos orientados a metas.
 
