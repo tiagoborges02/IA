@@ -1,5 +1,6 @@
 \documentclass[11pt,a4paper]{article}
-% Engine-robust preamble (works with pdfLaTeX and XeLaTeX)
+
+% Engine-robust preamble (pdfLaTeX e XeLaTeX)
 \usepackage{iftex}
 \ifPDFTeX
   \usepackage[utf8]{inputenc}
@@ -9,11 +10,13 @@
   \usepackage{fontspec}
   \setmainfont{Latin Modern Roman}
 \fi
+
 \usepackage[portuguese]{babel}
 \usepackage{amsmath,amssymb}
 \usepackage{geometry}
 \usepackage{hyperref}
 \usepackage{enumitem}
+
 \geometry{margin=2.5cm}
 \setlist[itemize]{topsep=2pt,itemsep=2pt,parsep=0pt}
 \hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
@@ -69,7 +72,8 @@ A árvore de jogo cresce exponencialmente; por limite de tempo/recursos interrom
 \end{itemize}
 \textit{Fonte: AIMA 4.\,ed., Cap. 5 (pesquisa adversarial).}
 
-\section*{4) Wumpus: $P(PC_{1,1},\ldots,PC_{4,4}) = 0.2^{n}\cdot 0.8^{16-n}$}
+% Nota: usar texorpdfstring para evitar problemas com hyperref em títulos com matemática
+\section*{4) Wumpus: \texorpdfstring{$P(PC_{1,1},\ldots,PC_{4,4}) = 0.2^{n}\cdot 0.8^{16-n}$}{Probabilidade de configuração de poços}}
 \textbf{Resposta.}
 $n$ é o número de células com poço numa configuração específica numa grelha $4\times4$. Assume-se independência por célula: poço com $0.2$; sem poço com $0.8$. Logo, a probabilidade conjunta de uma \emph{configuração concreta} é o produto $0.2^{n}\,0.8^{16-n}$. Se a célula inicial for garantidamente segura, usa-se $15$ em vez de $16$.
 
@@ -86,23 +90,44 @@ $P(M)=0.8$, $P(A\mid M)=0.2$, $P(A\mid \neg M)=0.6$.
 Tabela $P(C\mid M,A)$: $(V,V)=0.7$, $(V,\neg)=0.1$, $(\neg,V)=0.9$, $(\neg,\neg)=0.4$.
 Estrutura: $M\to A\to C$ e $M\to C$.
 
-\textbf{Resposta (cálculo).}
-\[
-P(\neg A,C)=\sum_{m}P(m)P(\neg A\mid m)P(C\mid m,\neg A)=0.8\cdot 0.8\cdot 0.1+0.2\cdot 0.4\cdot 0.4=0.096
-\]
+\textbf{Resposta (cálculo detalhado).}
+Fatorização da rede: $P(M,A,C)=P(M)\,P(A\mid M)\,P(C\mid M,A)$. Pretende-se $P(\neg A\mid C)=\dfrac{P(\neg A, C)}{P(C)}$.
+
+\smallskip
+\noindent\textit{Passo 1: Numerador $P(\neg A, C)$ (somar sobre $M$).}
 \[
 \begin{aligned}
-P(C)&=\sum_{m}\sum_{a}P(m)P(a\mid m)P(C\mid m,a)\\
-&=0.8\cdot 0.2\cdot 0.7+0.8\cdot 0.8\cdot 0.1+0.2\cdot 0.6\cdot 0.9+0.2\cdot 0.4\cdot 0.4=0.316
+P(\neg A, C)
+&= \sum_{m\in\{V,\neg\}} P(m)\,P(\neg A\mid m)\,P(C\mid m,\neg A)\\
+&= \underbrace{P(M) P(\neg A\mid M) P(C\mid M,\neg A)}_{m=V}\; +\; \underbrace{P(\neg M) P(\neg A\mid \neg M) P(C\mid \neg M,\neg A)}_{m=\neg}\\
+&= 0.8\cdot 0.8\cdot 0.1\; +\; 0.2\cdot 0.4\cdot 0.4\\
+&= 0.064\; +\; 0.032\;=\;\mathbf{0.096}.
 \end{aligned}
 \]
+
+\smallskip
+\noindent\textit{Passo 2: Denominador $P(C)$ (somar sobre $M$ e $A$).}
 \[
-P(\neg A\mid C)=\frac{0.096}{0.316}\approx 0.304
+\begin{aligned}
+P(C)
+&= \sum_{m}\sum_{a} P(m)\,P(a\mid m)\,P(C\mid m,a)\\
+&= \underbrace{0.8\cdot 0.2\cdot 0.7}_{(M{=}V,A{=}V)}\; +\; \underbrace{0.8\cdot 0.8\cdot 0.1}_{(M{=}V,A{=}\neg)}\; +\\
+&\quad\underbrace{0.2\cdot 0.6\cdot 0.9}_{(M{=}\neg,A{=}V)}\; +\; \underbrace{0.2\cdot 0.4\cdot 0.4}_{(M{=}\neg,A{=}\neg)}\\
+&= 0.112 + 0.064 + 0.108 + 0.032\;=\;\mathbf{0.316}.
+\end{aligned}
 \]
+
+\smallskip
+\noindent\textit{Passo 3: Posterior.}
+\[
+P(\neg A\mid C)=\frac{0.096}{0.316}\approx \mathbf{0.304}.
+\]
+
+\textit{Verificação de sanidade:} o prior $P(\neg A)=0.8\cdot 0.8 + 0.2\cdot 0.4=0.72$. Como $C$ é mais provável quando há avaria (tanto com $M$ como sem $M$), observar $C$ deve \emph{diminuir} $P(\neg A)$; de facto, $0.304<0.72$.
 
 \textbf{Resumo (de onde vem).}
 \begin{itemize}
-  \item Fatorização da rede: $P(M,A,C)=P(M)\,P(A\mid M)\,P(C\mid M,A)$.\n  \item Inferência por Bayes + marginalização (lei da soma) sobre $M$ e $A$.
+  \item Fatorização de rede Bayesiana; regra de Bayes; lei da soma (marginalização) sobre $M$ e $A$ com contribuição \emph{termo-a-termo}.
 \end{itemize}
 \textit{Fonte: AIMA 4.\,ed., Cap. 14 (Redes Bayesianas e inferência).}
 
@@ -112,7 +137,8 @@ Modelo de transição: $P(X_t\mid X_{t-1})$ (dinâmica do estado oculto). Modelo
 
 \textbf{Resumo (de onde vem).}
 \begin{itemize}
-  \item Fatorização temporal: $P(X_0)\prod_t P(X_t\mid X_{t-1})\prod_t P(E_t\mid X_t)$.\n  \item Assunções típicas: Markov de 1.\,ordem; estacionariedade (frequente).
+  \item Fatorização temporal: $P(X_0)\prod_t P(X_t\mid X_{t-1})\prod_t P(E_t\mid X_t)$.
+  \item Assunções típicas: Markov de 1.\,ordem; estacionariedade (frequente).
 \end{itemize}
 \textit{Fonte: AIMA 4.\,ed., Cap. 15 (Modelos probabilísticos temporais: HMMs/DBNs).}
 
@@ -159,27 +185,45 @@ A afirmação é \textbf{incompleta}: racionalidade em AIMA é maximizar a \emph
 \textit{Fonte: AIMA 4.\,ed., Caps. 2 e 16.}
 
 \subsection*{5) Rede Bayesiana da bicicleta: $P(\neg A \mid \neg T)$}
-\textbf{Dados.} Raízes independentes: Calor $(C)$ com $P(C)=0.3$ e Afinada $(A)$ com $P(A)=0.7$. Nó $T$ ("Volta no tempo") com pais $(C,A)$ e tabela: $P(T\mid V,V)=0.4$, $P(T\mid V,F)=0.2$, $P(T\mid F,V)=0.9$, $P(T\mid F,F)=0.6$. Assim, $P(\neg T\mid V,V)=0.6$, $P(\neg T\mid V,F)=0.8$, $P(\neg T\mid F,V)=0.1$, $P(\neg T\mid F,F)=0.4$.
+\textbf{Dados.} Raízes independentes: Calor $(C)$ com $P(C)=0.3$ e Afinada $(A)$ com $P(A)=0.7$. Nó $T$ (``Volta no tempo'') com pais $(C,A)$ e tabela: $P(T\mid V,V)=0.4$, $P(T\mid V,F)=0.2$, $P(T\mid F,V)=0.9$, $P(T\mid F,F)=0.6$. Assim, $P(\neg T\mid V,V)=0.6$, $P(\neg T\mid V,F)=0.8$, $P(\neg T\mid F,V)=0.1$, $P(\neg T\mid F,F)=0.4$.
 
-\textbf{Resposta (cálculo).}
+\textbf{Resposta (cálculo detalhado).}
+Fatorização: $P(C,A,T)=P(C)P(A)P(T\mid C,A)$, com $C$ e $A$ independentes \textit{a priori}. Pretende-se $P(\neg A\mid \neg T)=\dfrac{P(\neg A,\neg T)}{P(\neg T)}$.
+
+\smallskip
+\noindent\textit{Passo 1: Denominador $P(\neg T)$ (somar sobre $C$ e $A$).}
 \[
 \begin{aligned}
-P(\neg T) &= 0.3\cdot 0.7\cdot 0.6 + 0.3\cdot 0.3\cdot 0.8 + 0.7\cdot 0.7\cdot 0.1 + 0.7\cdot 0.3\cdot 0.4 \\
-&= 0.126 + 0.072 + 0.049 + 0.084 = \mathbf{0.331}.
+P(\neg T)
+&= \sum_{c}\sum_{a} P(c)P(a)P(\neg T\mid c,a)\\
+&= \underbrace{0.3\cdot 0.7\cdot 0.6}_{(C{=}V,A{=}V)}\; +\; \underbrace{0.3\cdot 0.3\cdot 0.8}_{(C{=}V,A{=}\neg)}\; +\\
+&\quad\underbrace{0.7\cdot 0.7\cdot 0.1}_{(C{=}\neg,A{=}V)}\; +\; \underbrace{0.7\cdot 0.3\cdot 0.4}_{(C{=}\neg,A{=}\neg)}\\
+&= 0.126 + 0.072 + 0.049 + 0.084\;=\;\mathbf{0.331}.
 \end{aligned}
 \]
+
+\smallskip
+\noindent\textit{Passo 2: Numerador $P(\neg A,\neg T)$ (somar sobre $C$).}
 \[
 \begin{aligned}
-P(\neg A,\neg T) &= 0.3\cdot 0.3\cdot 0.8 + 0.7\cdot 0.3\cdot 0.4 = 0.072 + 0.084 = \mathbf{0.156}.
+P(\neg A,\neg T)
+&= \sum_{c} P(c)\,P(\neg A)\,P(\neg T\mid c,\neg A)\\
+&= \underbrace{0.3\cdot 0.3\cdot 0.8}_{c=V}\; +\; \underbrace{0.7\cdot 0.3\cdot 0.4}_{c=\neg}\\
+&= 0.072 + 0.084\;=\;\mathbf{0.156}.
 \end{aligned}
 \]
+
+\smallskip
+\noindent\textit{Passo 3: Posterior.}
 \[
-\boxed{P(\neg A\mid \neg T)=\frac{0.156}{0.331}\approx \mathbf{0.471}}
+P(\neg A\mid \neg T)=\frac{0.156}{0.331}\approx \mathbf{0.471}.
 \]
+
+\textit{Verificação de sanidade:} o prior $P(\neg A)=0.3$. Falhar o objetivo de tempo (\,$\neg T$\,) é mais provável quando a bicicleta não está afinada, logo $P(\neg A\mid \neg T)$ deve ser \emph{maior} que $P(\neg A)$; de facto, $0.471>0.3$.
 
 \textbf{Resumo (de onde vem).}
 \begin{itemize}
-  \item Fatorização com raízes independentes; marginalização e Bayes.
+  \item Lei da soma em redes Bayesianas com raízes independentes; Bayes; cálculo \emph{termo-a-termo} de cada contribuição.
 \end{itemize}
 \textit{Fonte: AIMA 4.\,ed., Cap. 14.}
 
